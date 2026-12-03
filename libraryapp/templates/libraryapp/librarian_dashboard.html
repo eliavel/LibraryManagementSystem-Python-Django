@@ -1,0 +1,141 @@
+{% extends 'libraryapp/base.html' %}
+
+{% block content %}
+<div>
+    <h2>Librarian Dashboard</h2>
+    <p>Welcome, {{ librarian.librarian_name }} (ID: {{ librarian.librarian_id }})</p>
+
+    <hr>
+
+    <!-- 1. Checkout Form -->
+    <h3>Issue / Check Out a Book</h3>
+    {% if available_books and students %}
+    <form method="post" action="{% url 'librarian_borrow' %}" style="margin-bottom: 25px;">
+        {% csrf_token %}
+        <label for="book_id">Book:</label>
+        <select name="book_id" id="book_id" required>
+            {% for book in available_books %}
+                <option value="{{ book.id }}">[{{ book.book_tag }}] {{ book.book_name }}</option>
+            {% endfor %}
+        </select>
+
+        <label for="student_id" style="margin-left: 10px;">Student:</label>
+        <select name="student_id" id="student_id" required>
+            {% for student in students %}
+                <option value="{{ student.id }}">{{ student.std_id }} - {{ student.std_name }} (Fines: ₱{{ student.unpaid_fines }})</option>
+            {% endfor %}
+        </select>
+
+        <label for="loan_days" style="margin-left: 10px;">Days:</label>
+        <input type="number" name="loan_days" id="loan_days" value="7" min="1" max="30" style="width: 50px;" required>
+
+        <button type="submit" style="margin-left: 10px;">Confirm Checkout</button>
+    </form>
+    {% else %}
+        <p><em>Either no books are currently available or no students are registered.</em></p>
+    {% endif %}
+
+    <hr>
+
+    <!-- 2. Active Loans Table with Return Action -->
+    <h3>Active Borrow Transactions ({{ active_loans.count }})</h3>
+    {% if active_loans %}
+    <table border="1" cellpadding="8" cellspacing="0" width="100%" style="margin-bottom: 25px;">
+        <thead>
+            <tr>
+                <th>Book Tag</th>
+                <th>Book Title</th>
+                <th>Student</th>
+                <th>Borrow Date</th>
+                <th>Due Date</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for loan in active_loans %}
+            <tr>
+                <td>{{ loan.book.book_tag }}</td>
+                <td>{{ loan.book.book_name }}</td>
+                <td>{{ loan.student.std_name }} ({{ loan.student.std_id }})</td>
+                <td>{{ loan.borrow_date }}</td>
+                <td>{{ loan.due_date }}</td>
+                <td>
+                    <form method="post" action="{% url 'return_book' loan.id %}">
+                        {% csrf_token %}
+                        <button type="submit">Mark Returned</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p>No books are currently checked out.</p>
+    {% endif %}
+
+    <hr>
+
+    <!-- 3. Unpaid Fines Management -->
+    <h3>Students with Unpaid Fines</h3>
+    {% if students_with_fines %}
+    <table border="1" cellpadding="8" cellspacing="0" width="100%" style="margin-bottom: 25px;">
+        <thead>
+            <tr>
+                <th>Student ID</th>
+                <th>Name</th>
+                <th>Unpaid Balance</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in students_with_fines %}
+            <tr>
+                <td>{{ student.std_id }}</td>
+                <td>{{ student.std_name }}</td>
+                <td>₱{{ student.unpaid_fines }}</td>
+                <td>
+                    <form method="post" action="{% url 'clear_fines' student.id %}">
+                        {% csrf_token %}
+                        <button type="submit">Clear Fines</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p>No students currently have unpaid fines.</p>
+    {% endif %}
+
+    <hr>
+
+    <!-- 4. Book Inventory Overview -->
+    <h3>Full Book Inventory ({{ books.count }})</h3>
+    <table border="1" cellpadding="8" cellspacing="0" width="100%">
+        <thead>
+            <tr>
+                <th>Tag</th>
+                <th>Title</th>
+                <th>Author</th>
+                <th>Category</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for book in books %}
+            <tr>
+                <td>{{ book.book_tag }}</td>
+                <td>{{ book.book_name }}</td>
+                <td>{{ book.book_author }}</td>
+                <td>{{ book.book_category }}</td>
+                <td>{% if book.is_available %}Available{% else %}Borrowed{% endif %}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5">No books added yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'libraryapp/base.html' %}
+
+{% block content %}
+<div class="container mt-5" style="max-width: 400px;">
+    <h2>Library Login</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary w-100">Sign In</button>
+    </form>
+</div>
+{% endblock %}

@@ -7,16 +7,52 @@
         body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: #f4f4f9; }
         .navbar { background-color: #2c3e50; color: white; padding: 15px 20px; text-align: center; }
         .navbar a { color: white; text-decoration: none; margin: 0 15px; font-weight: bold; }
+        .nav-logout-btn { 
+            background: none; 
+            border: none; 
+            color: #ff7675; 
+            font-weight: bold; 
+            font-size: 16px; 
+            cursor: pointer; 
+            margin: 0 15px; 
+            font-family: inherit;
+        }
+        .nav-logout-btn:hover { text-decoration: underline; }
         .container { max-width: 900px; margin: 30px auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
     </style>
 </head>
 <body>
     <div class="navbar">
-        <a href="/">📚 Catalog</a>
-        <a href="/admin/">⚙️ Admin Panel</a>
+        <a href="{% url 'catalog' %}">📚 Catalog</a>
+
+        {% if user.is_authenticated %}
+            {% if user.librarian %}
+                <a href="{% url 'librarian_dashboard' %}">📋 Librarian Dashboard</a>
+            {% elif user.student %}
+                <a href="{% url 'student_dashboard' %}">🎓 My Portal</a>
+            {% endif %}
+
+            {% if user.is_superuser %}
+                <a href="/admin/">⚙️ Admin Panel</a>
+            {% endif %}
+
+            <form method="post" action="{% url 'logout' %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="nav-logout-btn">🚪 Logout ({{ user.username }})</button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}">🔑 Login</a>
+        {% endif %}
     </div>
 
     <div class="container">
+        {% if messages %}
+            {% for message in messages %}
+                <div style="padding: 10px; margin-bottom: 15px; border: 1px solid #ccc; background-color: #eef;">
+                    <strong>{{ message.tags|upper }}:</strong> {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
         <!-- This block is where catalog.html and login.html will inject their specific content -->
         {% block content %}
         {% endblock %}

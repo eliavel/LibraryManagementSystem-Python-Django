@@ -1,7 +1,9 @@
 from django.db import models
 from django.utils import timezone
+from django.contrib.auth.models import User
 
 class Student(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, null=True, blank=True)
     std_id = models.CharField(max_length=20, unique=True)
     std_name = models.CharField(max_length=100)
     std_dept = models.CharField(max_length=100)
@@ -12,6 +14,7 @@ class Student(models.Model):
         return f"{self.std_id} - {self.std_name}"
 
 class Librarian(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, null=True, blank=True)
     librarian_id = models.CharField(max_length=20, unique=True)
     librarian_name = models.CharField(max_length=100)
     librarian_email = models.CharField(max_length=150, unique=True)

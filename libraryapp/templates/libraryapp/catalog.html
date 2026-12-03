@@ -6,19 +6,25 @@
     
     <hr>
     <ul>
-        {% for book in books %}
-            <li style="margin-bottom: 10px;">
-                <strong>{{ book.book_name }}</strong> by {{ book.book_author }} 
-                (Tag: {{ book.book_tag }} | Category: {{ book.book_category }})
-                
-                {% if book.is_available %}
-                    <span style="color: green; font-weight: bold;">[Available]</span>
-                {% else %}
-                    <span style="color: red; font-weight: bold;">[Checked Out]</span>
+    {% for book in books %}
+        <li style="margin-bottom: 10px;">
+            <strong>{{ book.book_name }}</strong> by {{ book.book_author }} 
+            (Tag: {{ book.book_tag }} | Category: {{ book.book_category }})
+            
+            {% if book.is_available %}
+                <span style="color: green; font-weight: bold;">[Available]</span>
+                {% if user.is_authenticated and user.student %}
+                    <form method="post" action="{% url 'student_borrow' book.id %}" style="display:inline; margin-left: 10px;">
+                        {% csrf_token %}
+                        <button type="submit">Borrow Book</button>
+                    </form>
                 {% endif %}
-            </li>
-        {% empty %}
-            <li>No books currently exist in the database. Go to the Admin panel to add some!</li>
-        {% endfor %}
-    </ul>
+            {% else %}
+                <span style="color: red; font-weight: bold;">[Borrowed]</span>
+            {% endif %}
+        </li>
+    {% empty %}
+        <li>No books available in the catalog yet.</li>
+    {% endfor %}
+</ul>
 {% endblock %}

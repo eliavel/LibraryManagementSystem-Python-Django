@@ -1,0 +1,77 @@
+{% extends 'libraryapp/base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Student Portal</h2>
+            <p class="text-muted mb-0">
+                {{ student.std_name }} | ID: {{ student.std_id }} | Dept: {{ student.std_dept }}
+            </p>
+        </div>
+        <div>
+            <a href="{% url 'catalog' %}" class="btn btn-outline-primary btn-sm me-2">Browse Catalog</a>
+            <form method="post" action="{% url 'logout' %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-sm">Logout</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Unpaid Fines Alert -->
+    {% if student.unpaid_fines > 0 %}
+    <div class="alert alert-danger">
+        <strong>Account Hold:</strong> You have <strong>₱{{ student.unpaid_fines }}</strong> in unpaid late fees. Please settle this balance with a librarian before borrowing new books.
+    </div>
+    {% else %}
+    <div class="alert alert-success">
+        <strong>Account Status:</strong> Good standing (₱0 unpaid fines).
+    </div>
+    {% endif %}
+
+    <!-- Borrowing History Table -->
+    <h4 class="mt-4 mb-3">My Borrowed Books</h4>
+    {% if my_loans %}
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Book Title</th>
+                    <th>Tag</th>
+                    <th>Borrow Date</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                    <th>Late Fee</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for loan in my_loans %}
+                <tr>
+                    <td>{{ loan.book.book_name }}</td>
+                    <td><code>{{ loan.book.book_tag }}</code></td>
+                    <td>{{ loan.borrow_date }}</td>
+                    <td>{{ loan.due_date }}</td>
+                    <td>
+                        {% if loan.return_date %}
+                            <span class="badge bg-secondary">Returned on {{ loan.return_date }}</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">Currently Borrowed</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if loan.late_fee > 0 %}
+                            <span class="text-danger fw-bold">₱{{ loan.late_fee }}</span>
+                        {% else %}
+                            ₱0
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-muted">You haven't borrowed any books yet. <a href="{% url 'catalog' %}">Explore the catalog</a> to get started.</p>
+    {% endif %}
+</div>
+{% endblock %}
